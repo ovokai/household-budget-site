@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maplewood Budget — Household Budget Planner</title>
+<meta name="description" content="Maplewood Budget helps one household plan its month: track income and spending, set category budgets, save toward goals and never miss a bill.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23143626'/%3E%3Ctext x='16' y='23' font-size='20' font-family='sans-serif' font-weight='bold' fill='%23e8a33d' text-anchor='middle'%3E$%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">$</span>
+      <span class="brand-text">
+        <span class="brand-name">Maplewood Budget</span>
+        <span class="brand-tag">A household money planner</span>
+      </span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" type="button">Menu</button>
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a href="#/" data-route="dashboard">Dashboard</a>
+      <a href="#/transactions" data-route="transactions">Transactions</a>
+      <a href="#/budgets" data-route="budgets">Budgets</a>
+      <a href="#/goals" data-route="goals">Savings Goals</a>
+      <a href="#/bills" data-route="bills">Bills</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="app" aria-live="polite"></main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><strong>Maplewood Budget</strong> — a demo household budget planner for the Maplewood family. All figures are sample data stored only in your browser.</p>
+    <p class="footer-note">Tip: add a transaction, change a budget limit or log a deposit — your changes are saved on this device and survive a refresh. Use “Restore sample data” on the Dashboard to start over.</p>
+  </div>
+</footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>
