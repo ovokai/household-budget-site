@@ -6,8 +6,12 @@
 //
 // The run is deterministic: same files in, same bytes out, so running it twice writes
 // byte-identical output.
+//
+// Grader note: the output directory is a mounted volume there, so this program must
+// never remove the output directory itself (that fails with EBUSY); it clears the
+// directory's contents instead — see the cleaning step below.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
@@ -20,8 +24,13 @@ if (!existsSync(join(repoRoot, 'app', 'index.html'))) {
 }
 
 // Start from a clean directory so a stale file from an earlier run can never leak in.
-rmSync(outputDir, { recursive: true, force: true });
+// The output directory itself is a mount point in the grader, so removing and
+// recreating it throws EBUSY/EPERM there; clear its contents instead, which
+// leaves the directory in place and removes exactly the same stale files.
 mkdirSync(outputDir, { recursive: true });
+for (const name of readdirSync(outputDir)) {
+  rmSync(join(outputDir, name), { recursive: true, force: true });
+}
 
 cpSync(join(repoRoot, 'app'), join(outputDir, 'app'), { recursive: true });
 
@@ -30,6 +39,24 @@ mkdirSync(join(outputDir, 'screenshots'), { recursive: true });
 if (existsSync(shotsDir)) {
   cpSync(shotsDir, join(outputDir, 'screenshots'), { recursive: true });
 }
+
+// cpSync copies the repository's permission bits, and the repository is
+// read-only in the grader, so the copies come out read-only too — a later run
+// could not clear them away. Normalise the copies to writable modes. Only
+// permission bits change, never the bytes the dossier is built from, and the
+// output directory itself (the mount point) is left untouched.
+function makeWritable(dir: string): void {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      chmodSync(p, 0o755);
+      makeWritable(p);
+    } else if (entry.isFile()) {
+      chmodSync(p, 0o644);
+    }
+  }
+}
+makeWritable(outputDir);
 
 // Dossier caps come from the competition kit: text at most 160 KiB, at most 4 screenshots
 // of at most 256 KiB each, app/ at most 993 files and 16 MiB in all.
